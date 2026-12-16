@@ -11,6 +11,8 @@ describe("GET /api/health", () => {
     expect(res.body.message).toBe("Service is healthy");
     expect(res.body.data).toHaveProperty("uptimeSeconds");
     expect(res.body.data).toHaveProperty("timestamp");
+    // Database connectivity detail without credentials
+    expect(["connected", "disconnected"]).toContain(res.body.data.database);
   });
 
   it("returns a 404 envelope for unknown routes", async () => {

@@ -4,7 +4,7 @@ This file records every copy-ready prompt executed during the rebuild, in order.
 
 - [x] Phase 0 — Product Definition and Project Blueprint (executed)
 - [x] Phase 1 — Repository and Backend Foundation (executed)
-- [ ] Phase 2 — Database Connection and Shared API Foundation (pending)
+- [x] Phase 2 — Database Connection and Shared API Foundation (executed)
 - [ ] Phase 3 — User Accounts and Authentication (pending)
 - [ ] Phase 4 — Category Management (pending)
 - [ ] Phase 5 — Task Management Backend (pending)
@@ -119,3 +119,55 @@ You are helping me build a production-minded Task Tracker web application. Work 
 10. Add a README with installation and development commands.
 11. Do not implement authentication, tasks or business features yet.
 12. Run the relevant type checks and builds. Report files and commands, then stop.
+
+---
+
+## PHASE 2 — DATABASE CONNECTION AND SHARED API FOUNDATION
+
+**Purpose:** Connect MongoDB safely and establish reusable database and API conventions.
+
+### COPY-READY PROMPT
+
+You are helping me build a production-minded Task Tracker web application. Work in the existing project folder and follow the requirements below.
+
+**PRODUCT REQUIREMENTS**
+- This is a web application, not a command-line application.
+- Each registered user has a private workspace. Users must only access their own records.
+- Users can create, organise, schedule, complete, reopen and delete tasks.
+- The application will eventually include categories, recurring tasks, reminders, a dashboard, calendar views, productivity reports and account settings.
+- Build incrementally. Complete only the requested phase, report what changed and what was tested, then stop and wait for my approval.
+
+**TECHNOLOGY**
+- Frontend: React, TypeScript, Tailwind CSS and Vite.
+- Backend: Node.js, Express and TypeScript.
+- Database: MongoDB with Mongoose.
+- Validation: Zod.
+- API style: REST.
+- Architecture: modular monolith with separate frontend and backend applications.
+
+**ENGINEERING RULES**
+- Use strict TypeScript. Avoid `any`, unsafe type assertions and unnecessary dependencies.
+- Keep routes, controllers, services, models, middleware, validators, serializers, types, utilities and background jobs separated where appropriate.
+- Keep business logic in services, not controllers or route files.
+- Reuse shared validation, error handling and API response utilities.
+- Do not duplicate existing functionality or introduce unnecessary abstractions.
+- Validate all client input on the backend.
+- Enforce ownership in database queries; never trust a userId supplied by the client.
+- Keep secrets in environment variables and provide a safe `.env.example`, never commit real credentials.
+- Add focused tests for normal cases, invalid input, authorization, edge cases and concurrency where relevant.
+- Inspect the existing code before changing it. Preserve working behaviour and established conventions.
+- Do not invent endpoint names, response properties, or data fields when an implementation already exists.
+- Complete one phase only. Do not proceed automatically. Report files changed, commands run, tests and outstanding issues, then stop for approval.
+
+**PHASE 2 TASK**
+1. Inspect the existing backend foundation and dependencies before making changes.
+2. Configure a Mongoose connection using an environment variable such as `MONGODB_URI`; never hardcode credentials.
+3. Validate required environment variables at startup and fail clearly if configuration is missing.
+4. Implement database connection lifecycle handling and safe shutdown.
+5. Establish shared TypeScript types and utilities for API responses, validation errors and application errors.
+6. Use the agreed API response envelope: `{ status, message, data }`, with optional `errors: []`. Do not rename `status` to `success`.
+7. Ensure controllers and services can return consistent success and error responses through the centralised error handler.
+8. Add a minimal database connectivity check or health detail without exposing credentials or internal secrets.
+9. Add tests for configuration validation and relevant shared utilities.
+10. Do not create the user, task or category feature models yet unless required for a minimal connection test.
+11. Run type checks and tests. Report the database setup and stop for approval.

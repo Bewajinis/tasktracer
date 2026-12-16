@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { failure } from "../utils/response.js";
+import { AppError } from "../types/errors.js";
 
-/** Centralised 404 handler for unmatched routes. */
-export function notFoundHandler(_req: Request, res: Response, _next: NextFunction): void {
-  res.status(404).json(failure("Resource not found"));
+/** Centralised 404 handler — delegates to the centralised error handler. */
+export function notFoundHandler(_req: Request, _res: Response, next: NextFunction): void {
+  next(AppError.notFound());
 }
