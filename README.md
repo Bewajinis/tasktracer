@@ -73,6 +73,7 @@ Health check: `GET http://localhost:4000/api/health`
 ```
 tasktracer/
 ├── docs/PROJECT_BLUEPRINT.md   # architecture, domain model, roadmap
+├── docs/phase-reports/         # one completion report per phase
 ├── prompt.md                   # executed phase prompt log
 ├── backend/
 │   └── src/
@@ -104,3 +105,34 @@ tasktracer/
 - Secrets live only in environment variables; `.env.example` files contain placeholders.
 - Every API response uses the envelope `{ status, message, data }` (optional `errors: []`).
 - All input is validated on the backend; ownership is enforced in database queries.
+
+## Authentication
+
+Auth is email/password with **Argon2id** hashing and **jose** JWTs, delivered only as
+**HttpOnly cookies** (never in a response body and never in web storage):
+
+- `tt_access` — short-lived access JWT (default `15m`), read by `requireAuth` on protected routes.
+- `tt_refresh` — refresh JWT bound to one `sessions` row (default `30d`), stored **hashed** with a
+  `sessionFamilyId`; every refresh rotates it onto a new session row and a replayed token revokes
+  the whole family (theft detection).
+- Login requires a **verified email address**; verification/reset tokens are single-use, hashed at
+  rest and delivered by the (mock, development-safe) notification provider.
+
+API surface (`backend/src/routes/auth.routes.ts`):
+
+| Public | Protected (`requireAuth`) |
+|---|---|
+| `POST /api/auth/register`, `/login`, `/refresh`, `/logout` | `GET /api/auth/me` |
+| `POST /api/auth/verify-email`, `/resend-verification` | `POST /api/auth/password/change` |
+| `POST /api/auth/password/reset-request`, `/password/reset` | `POST /api/auth/email/change/request`, `/email/change/confirm` |
+| `POST /api/auth/email/change/confirm`, `/phone/change/confirm` | `POST /api/auth/phone/change/request`, `/phone/change/confirm` |
+|  | `POST /api/auth/account/deactivate`, `/account/delete` |
+
+Request protection:
+
+- **CSRF:** state-changing requests must carry the configured `CORS_ORIGIN` as their `Origin`
+  (safe methods are unaffected; `SameSite` cookies are the second layer).
+- **Rate limits:** 15 requests / 15 min per IP on credential endpoints (login, password reset,
+  change/deactivate/delete) and 30 / 15 min on verification endpoints; over-limit responses are
+  `429` with `Retry-After`.
+

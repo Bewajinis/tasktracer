@@ -7,6 +7,10 @@ export default defineConfig({
     // startup env validation succeeds without local MongoDB.
     env: {
       MONGODB_URI: "mongodb://127.0.0.1:27017/tasktracer-test",
+      // Placeholder auth secrets so env validation passes on a fresh clone
+      // without a local .env (never real secrets — tests use no real JWTs).
+      JWT_ACCESS_SECRET: "test-access-secret-0123456789abcdefghijklmnop",
+      JWT_REFRESH_SECRET: "test-refresh-secret-0123456789abcdefghijklmnop",
     },
   },
 });

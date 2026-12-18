@@ -5,7 +5,7 @@ This file records every copy-ready prompt executed during the rebuild, in order.
 - [x] Phase 0 — Product Definition and Project Blueprint (executed)
 - [x] Phase 1 — Repository and Backend Foundation (executed)
 - [x] Phase 2 — Database Connection and Shared API Foundation (executed)
-- [ ] Phase 3 — User Accounts and Authentication (pending)
+- [x] Phase 3 — User Accounts and Authentication (executed)
 - [ ] Phase 4 — Category Management (pending)
 - [ ] Phase 5 — Task Management Backend (pending)
 - [ ] Phase 6 — Scheduling and Conflict Management (pending)
@@ -171,3 +171,45 @@ You are helping me build a production-minded Task Tracker web application. Work 
 9. Add tests for configuration validation and relevant shared utilities.
 10. Do not create the user, task or category feature models yet unless required for a minimal connection test.
 11. Run type checks and tests. Report the database setup and stop for approval.
+
+---
+
+## PHASE 3 — USER ACCOUNTS AND AUTHENTICATION
+
+**Purpose:** Build user accounts and authentication on the Phase 2 foundation: registration/verification, login/logout, refresh-token rotation, password/email/phone flows, deactivation/deletion and session storage.
+
+**Note:** The copy-ready prompt for this phase was not present in this log when execution began, so no verbatim prompt is recorded here. Work proceeded in three user-approved stages against the Phase 3 deliverable in `docs/PROJECT_BLUEPRINT.md` §5, using the same engineering rules as Phases 0–2. Completion details: `docs/phase-reports/PHASE_3.md`.
+
+### EXECUTED STAGES
+
+**Stage 1 — stabilise the existing auth foundation**
+- Fixed token-confirmation flows (`verifyEmail`, `resetPassword`, `confirmEmailChange`, `confirmPhoneChange`) that read documents with `.lean()` and then called `.save()`; replaced with `findOne(...).lean()` + `findByIdAndUpdate` (`$set`/`$unset`).
+- Aligned the email-change conflict lookup with `.lean()` and updated `tests/auth.service.test.ts` to the corrected persistence approach. Baseline restored: typecheck, lint and the full suite passed.
+
+**Stage 2 — auth HTTP API surface**
+- Added `src/serializers/user.serializer.ts`, `src/controllers/auth.controller.ts`, `src/routes/auth.routes.ts`; mounted `app.use("/api/auth", authRouter)` in `src/app.ts`.
+- Added `getCurrentUser()` to the auth service (backs `GET /api/auth/me`) and removed an unsafe cast in `login()`.
+- 16 endpoints: register, login, refresh, logout, verify-email, resend-verification, password reset request/reset, password change, email/phone change request+confirm, account deactivate/delete, me.
+- Added `tests/auth.routes.test.ts` (validation, envelopes, cookie set/clear, 401s).
+
+**Stage 3 — correctness and hardening**
+- **Refresh rotation bug fixed:** the new refresh token was signed with the consumed session id while a new session row was created, so the second refresh falsely triggered reuse detection and revoked the family. `issueSession()` now generates the session id first and binds the token to the new row; the consumed session is claimed atomically (`updateOne` with `usedAt: null, revokedAt: null`) so only one concurrent refresh can rotate it, and a lost claim revokes the family. `logout()` shares `revokeSessionFamily()`.
+- **CSRF:** `src/middleware/csrf.middleware.ts` (`requireSameOrigin`) mounted globally — safe methods pass, state-changing requests must send the configured `CORS_ORIGIN` as `Origin` (including rejecting `"null"`).
+- **Rate limiting:** `src/middleware/rate-limit.middleware.ts` (fixed-window in-memory factory) + `AppError.tooManyRequests` (429 `RATE_LIMITED`). 15/15 min per IP on credential endpoints, 30/15 min on verification endpoints, `Retry-After` on rejection.
+- **Login requires a verified email** (403 otherwise), matching `register()`'s contract.
+- **Token claims validated:** `sub`/`sid` must be 24-hex ObjectIds (blueprint §4) or verification fails with 401.
+- Added end-to-end coverage: `tests/auth.flow.test.ts` (register → verify → login → me → refresh → reuse detection → logout; password reset + session revocation; deactivation), `tests/csrf.middleware.test.ts`, `tests/rate-limit.middleware.test.ts`, plus refresh/unverified-login/claim-loss and non-ObjectId token tests.
+- README gained an *Authentication* section (cookie model, endpoint table, CSRF and rate-limit rules).
+
+### VERIFICATION
+
+- `npm run typecheck` — pass
+- `npm run lint` — pass
+- `npm test` — pass, **17 files / 176 tests**
+
+### OUTSTANDING / OPEN DECISIONS
+
+- Rate limiter is per-process; a shared store is required if the API runs on multiple instances.
+- Access JWT remains valid until expiry (15 min) after logout/password change; refresh tokens are revoked immediately.
+- Email/SMS delivery is still the development-safe mock provider (Phase 8 decides the real provider).
+- Account deletion currently removes only the user and sessions; category/task/notification/stat cascades arrive with later phases.
