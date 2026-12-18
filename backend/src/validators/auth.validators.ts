@@ -32,7 +32,7 @@ const name = z
   .min(1, "Name is required")
   .max(100, "Name must be at most 100 characters");
 
-/** Phone: optional, digits / spaces / dashes / parens / leading +, max 30. */
+/** Phone: required, digits / spaces / dashes / parens / leading +, max 30. */
 const phone = z
   .string()
   .trim()
@@ -50,7 +50,7 @@ export const registerSchema = z.object({
   name,
   email,
   password,
-  phone: phone.optional(),
+  phone,
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 

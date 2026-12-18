@@ -81,6 +81,7 @@ describe("Auth routes", () => {
       name: "Ada",
       email: "ada@example.com",
       password: "Password123",
+      phone: "+1 555 0100",
     });
 
     expect(res.status).toBe(201);

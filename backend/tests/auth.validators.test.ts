@@ -42,45 +42,93 @@ describe("registerSchema", () => {
       name: "Ada Lovelace",
       email: "Ada@Example.COM",
       password: "engine123",
+      phone: "+44 20 7946 0958",
     });
 
     expect(data.name).toBe("Ada Lovelace");
     expect(data.email).toBe("ada@example.com"); // lowercased
+    expect(data.phone).toBe("+44 20 7946 0958");
   });
 
-  it("accepts an optional phone", () => {
+  it("accepts a phone without formatting characters", () => {
     const data = expectValid<RegisterInput>(registerSchema, {
       name: "Ada",
       email: "ada@example.com",
       password: "engine123",
-      phone: "+44 20 7946 0958",
+      phone: "08012345678",
     });
 
-    expect(data.phone).toBe("+44 20 7946 0958");
+    expect(data.phone).toBe("08012345678");
+  });
+
+  it("rejects a missing phone", () => {
+    expectInvalid(registerSchema, {
+      name: "Ada",
+      email: "a@b.co",
+      password: "engine123",
+    });
+  });
+
+  it("rejects a blank phone after trim", () => {
+    expectInvalid(registerSchema, {
+      name: "Ada",
+      email: "a@b.co",
+      password: "engine123",
+      phone: "   ",
+    });
   });
 
   it("rejects a missing name", () => {
-    expectInvalid(registerSchema, { email: "a@b.co", password: "engine123" });
+    expectInvalid(registerSchema, {
+      email: "a@b.co",
+      password: "engine123",
+      phone: "+1 555 0100",
+    });
   });
 
   it("rejects an empty name after trim", () => {
-    expectInvalid(registerSchema, { name: "   ", email: "a@b.co", password: "engine123" });
+    expectInvalid(registerSchema, {
+      name: "   ",
+      email: "a@b.co",
+      password: "engine123",
+      phone: "+1 555 0100",
+    });
   });
 
   it("rejects an invalid email", () => {
-    expectInvalid(registerSchema, { name: "Ada", email: "not-an-email", password: "engine123" });
+    expectInvalid(registerSchema, {
+      name: "Ada",
+      email: "not-an-email",
+      password: "engine123",
+      phone: "+1 555 0100",
+    });
   });
 
   it("rejects a password shorter than 8 characters", () => {
-    expectInvalid(registerSchema, { name: "Ada", email: "a@b.co", password: "abc123" });
+    expectInvalid(registerSchema, {
+      name: "Ada",
+      email: "a@b.co",
+      password: "abc123",
+      phone: "+1 555 0100",
+    });
   });
 
   it("rejects a password with no digit", () => {
-    expectInvalid(registerSchema, { name: "Ada", email: "a@b.co", password: "onlyletters" });
+    expectInvalid(registerSchema, {
+      name: "Ada",
+      email: "a@b.co",
+      password: "onlyletters",
+      phone: "+1 555 0100",
+    });
   });
 
   it("rejects a password with no letter", () => {
-    expectInvalid(registerSchema, { name: "Ada", email: "a@b.co", password: "12345678" });
+    expectInvalid(registerSchema, {
+      name: "Ada",
+      email: "a@b.co",
+      password: "12345678",
+      phone: "+1 555 0100",
+    });
   });
 
   it("rejects an invalid phone format", () => {

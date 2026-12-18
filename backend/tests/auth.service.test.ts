@@ -139,6 +139,7 @@ describe("auth.service", () => {
         name: "Alice",
         email: "alice@example.com",
         password: "Password123",
+        phone: "+1 555 0100",
       });
 
       expect(mockHashPassword).toHaveBeenCalledWith("Password123");
@@ -158,7 +159,12 @@ describe("auth.service", () => {
       );
 
       await expect(
-        register({ name: "Alice", email: "alice@example.com", password: "Password123" }),
+        register({
+          name: "Alice",
+          email: "alice@example.com",
+          password: "Password123",
+          phone: "+1 555 0100",
+        }),
       ).rejects.toThrow(AppError);
     });
   });

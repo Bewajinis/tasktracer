@@ -112,7 +112,7 @@ export async function register(input: {
   name: string;
   email: string;
   password: string;
-  phone?: string;
+  phone: string;
 }) {
   const existing = await findUserByEmail(input.email);
   if (existing) {

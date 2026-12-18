@@ -216,6 +216,7 @@ async function register(client: ReturnType<typeof createApp>, email: string, pas
     name: `User ${email}`,
     email,
     password,
+    phone: "+44 20 7946 0958",
   });
   expect(res.status).toBe(201);
   const token = captured.verification[captured.verification.length - 1];
@@ -256,6 +257,7 @@ describe("auth flow (real service, faked persistence)", () => {
       name: "Ada Again",
       email: "ada@example.com",
       password: "engine123",
+      phone: "+44 20 7946 0958",
     });
     expect(duplicate.status).toBe(409);
 
